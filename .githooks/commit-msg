@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Enforce Conventional Commits: <type>(<scope>)!: <subject>
+set -euo pipefail
+msg_file="$1"
+subject="$(head -1 "$msg_file")"
+[[ "$subject" =~ ^(Merge|Revert) ]] && exit 0
+pattern='^(feat|fix|perf|refactor|test|docs|build|ci|chore)(\([a-z0-9._/-]+\))?!?: .{1,}$'
+if [[ ! "$subject" =~ $pattern ]]; then
+  cat >&2 <<MSG
+✗ Commit message is not a Conventional Commit.
+
+  got:    $subject
+  want:   <type>(<scope>)!: <subject>
+  types:  feat fix perf refactor test docs build ci chore
+  e.g.:   feat(index): add linear-probing coordinate hash
+MSG
+  exit 1
+fi

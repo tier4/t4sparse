@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The t4sparse package: Python over a shared C library (include/t4sparse/c_api.h)
+# that links only cudart, with no torch at build time and no Python extension, so
+# one wheel serves every torch, Python and CUDA minor version. The build needs
+# only nvcc on the PATH; CMake and ninja come from PyPI if they are missing:
+#
+#   pip install .
+#   pip install "t4sparse[torch] @ git+https://github.com/tier4/t4sparse.git@<rev>"
+#
+# CUTLASS is fetched by CMake when third_party/cutlass is absent, so a bare
+# checkout builds. The defaults below are the training build: H100 and
+# Blackwell, fp16 and bf16 kernels. Override a define without editing this file:
+#
+#   pip install -C cmake.define.T4SPARSE_ARCHS="120" .
+#   SKBUILD_CMAKE_DEFINE="T4SPARSE_ARCHS=90" pip install .
+
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "t4sparse"
+version = "0.2.0"
+description = "Submanifold sparse convolution for Blackwell, Thor and TensorRT; PyTorch training support in t4sparse.torch"
+readme = "README.md"
+license = {text = "Apache-2.0 AND BSD-3-Clause"}
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# The top-level package is framework-free; t4sparse.torch needs torch.
+torch = ["torch", "jaxtyping"]
+# t4sparse.onnx; onnx 1.23's evaluator takes QuantizeLinear-23 as the dynamo exporter writes it,
+# onnx-ir is the graph it edits.
+onnx = ["onnx>=1.23", "onnx-ir", "numpy", "ml_dtypes", "jaxtyping"]
+# t4sparse.torch.modelopt
+modelopt = ["torch", "jaxtyping", "nvidia-modelopt>=0.48"]
+
+[dependency-groups]
+# What python/tests needs beyond the extras: uv sync --all-extras --group test
+# onnx and onnxscript: what torch.onnx.export needs, which is not a dependency of torch.
+test = ["pytest", "onnx", "onnxscript"]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.22"
+build.targets = ["t4sparse_c"]
+wheel.packages = ["python/t4sparse"]
+# No Python extension: the wheel is py3-none-<platform>.
+wheel.py-api = "py3"
+# Development loop: `pip install -e .` keeps this build tree, maps the package
+# to python/t4sparse so .py edits are live, and re-runs the (incremental)
+# build on import after a C++ edit.
+build-dir = "build/skbuild-{wheel_tag}"
+editable.rebuild = true
+# The wheel is the C library plus the Python sources, and so is the sdist.
+sdist.exclude = ["build*/", "docs/", "reference/", "third_party/", "tools/", "tests/",
+                 "python/tests/"]
+
+[tool.scikit-build.cmake.define]
+T4SPARSE_BUILD_TORCH = "ON"
+T4SPARSE_BUILD_TESTS = "OFF"
+T4SPARSE_BUILD_TRT = "OFF"
+T4SPARSE_BUILD_TOOLS = "OFF"
+T4SPARSE_ARCHS = "90;120"
+T4SPARSE_DTYPES = "f16;bf16"
+
+[tool.ruff]
+# ruff check and ruff format at line length 100.
+line-length = 100
+
+[tool.ruff.lint]
+# jaxtyping's dimension strings, such as Float[Tensor, "points c_in"], read as syntax errors.
+ignore = ["F722"]

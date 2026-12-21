@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: nvidia/cuda:12.8.1-devel-ubuntu24.04@sha256:520292dbb4f755fd360766059e62956e9379485d9e073bbd2f6e3c20c270ed66
+
+jobs:
+  # The CUDA image does not fit next to what the runner image ships, so each job
+  # frees space on the runner before pulling it, and runs its build in it.
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space on the runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache /usr/share/dotnet
+          df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build t4sparse and run the host-side tests (no GPU, so no fixtures)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$IMAGE" bash -euxo pipefail -c '
+            apt-get update
+            apt-get install -y --no-install-recommends ca-certificates git cmake ninja-build libgtest-dev \
+              libnvinfer10=10.9.0.34-1+cuda12.8 libnvinfer-headers-dev=10.9.0.34-1+cuda12.8 \
+              libnvinfer-dev=10.9.0.34-1+cuda12.8
+            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DT4SPARSE_ARCHS="89;101a;120" \
+              -DT4SPARSE_DTYPES="f16;bf16;s8;e4m3" -DT4SPARSE_BUILD_TRAINING=ON \
+              -DT4SPARSE_TEST_FIXTURES=OFF
+            cmake --build build -j"$(nproc)"
+            ctest --test-dir build --output-on-failure -E "^Golden\.|^Conv\.WeightsAreKRSC$"'
+
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space on the runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache /usr/share/dotnet
+          df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          enable-cache: false  # several GB of CUDA libraries, slower to cache than to download
+      - name: Build and install the package as a user's pip install does, and run the Python tests
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -v "$(command -v uv):/usr/local/bin/uv:ro" "$IMAGE" \
+            bash -euxo pipefail -c '
+            apt-get update
+            apt-get install -y --no-install-recommends ca-certificates git cmake ninja-build
+            uv sync --locked --all-extras --group test --no-editable --python 3.12
+            uv run --no-sync pytest python/tests -rs'
+
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+      - name: Lint
+        run: uvx ruff@0.14.10 check --output-format=github
+      - name: Check the formatting
+        run: uvx ruff@0.14.10 format --check --diff

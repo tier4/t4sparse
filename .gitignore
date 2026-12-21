@@ -1,0 +1,16 @@
+# Upstream checkouts made by scripts/bootstrap_thirdparty.sh
+/third_party
+/reference/
+
+# Python
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build
+/build*/
+/install/
+/dist/
+compile_commands.json
+

@@ -1,0 +1,3 @@
+# Written by `uv lock`, never by hand: collapsed in GitHub's diffs, and a merge takes one
+# side whole instead of interleaving conflict markers. Resolve a conflict with `uv lock`.
+uv.lock linguist-generated=true merge=binary
