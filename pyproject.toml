@@ -21,7 +21,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "t4sparse"
-version = "0.2.0"
+version = "0.3.0"
 description = "Submanifold sparse convolution for Blackwell, Thor and TensorRT; PyTorch training support in t4sparse.torch"
 readme = "README.md"
 license = {text = "Apache-2.0 AND BSD-3-Clause"}
