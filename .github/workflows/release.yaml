@@ -45,6 +45,8 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src -v "$(command -v uv):/usr/local/bin/uv:ro" \
             -v "$(command -v uvx):/usr/local/bin/uvx:ro" -e ARCHS "$IMAGE" bash -euxo pipefail -c '
+            dnf install -y gcc-toolset-13  # the image has gcc 8, which rejects the training kernels
+            source /opt/rh/gcc-toolset-13/enable
             uv build --wheel --python 3.12 -o build/wheel -C "cmake.define.T4SPARSE_ARCHS=$ARCHS"
             uvx --python 3.12 --with patchelf auditwheel repair --plat manylinux_2_28_x86_64 \
               --exclude "libcudart.so.*" -w dist build/wheel/*.whl'
