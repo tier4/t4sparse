@@ -54,7 +54,7 @@ jobs:
           sha256sum dist/*.whl
       - name: Import the wheel outside the build image
         run: |
-          uv run --no-project --python 3.12 --with dist/*.whl --with "nvidia-cuda-runtime==13.0.*" \
+          uv run --no-project --python 3.12 --with dist/*.whl \
             python -c "import t4sparse._native as n; print(len(n.kernel_names()), 'kernels')"
       - uses: actions/upload-artifact@v7.0.2
         with:

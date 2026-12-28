@@ -26,7 +26,9 @@ description = "Submanifold sparse convolution for Blackwell, Thor and TensorRT; 
 readme = "README.md"
 license = {text = "Apache-2.0 AND BSD-3-Clause"}
 requires-python = ">=3.11"
-dependencies = []
+# libcudart.so.13, which the release wheel links. torch pins the exact version it needs. A build
+# from source on CUDA 12 links the libcudart of its toolkit and leaves this one unused.
+dependencies = ["nvidia-cuda-runtime>=13,<14"]
 
 [project.optional-dependencies]
 # The top-level package is framework-free; t4sparse.torch needs torch.
