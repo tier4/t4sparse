@@ -5,7 +5,7 @@
 # every torch, Python and CUDA minor version. scikit-build-core builds it from
 # the repository root (`pip install .`, or `pip install -e .` for development)
 # into the wheel as t4sparse/libt4sparse_c.so. Its RPATH also reaches the
-# libcudart of the pip CUDA runtime package.
+# libcudart of the pip CUDA runtime package, nvidia/cu13 for CUDA 13.
 
 add_library(t4sparse_c SHARED csrc/c_api.cpp csrc/gather.cu)
 target_include_directories(t4sparse_c PRIVATE "${CMAKE_SOURCE_DIR}/include")
@@ -15,5 +15,5 @@ set_target_properties(t4sparse_c PROPERTIES
   CUDA_VISIBILITY_PRESET hidden
   VISIBILITY_INLINES_HIDDEN ON
   BUILD_WITH_INSTALL_RPATH ON
-  INSTALL_RPATH "$ORIGIN;$ORIGIN/../nvidia/cuda_runtime/lib")
+  INSTALL_RPATH "$ORIGIN;$ORIGIN/../nvidia/cu13/lib;$ORIGIN/../nvidia/cuda_runtime/lib")
 install(TARGETS t4sparse_c LIBRARY DESTINATION t4sparse)
