@@ -618,6 +618,7 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/89/d4/fa981071e3d9f29158ca16c69ee617831cd6df4dd47024149c16eec717f8/nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:37844957894bfdecf90243568d21a2cb251b66106915b71459a23c8e6ef2da69", size = 2341433, upload-time = "2026-07-16T09:33:00.116Z" },
     { url = "https://files.pythonhosted.org/packages/70/c6/8f8c5e893d183082ea78f973aebc7ebc845ee219d68bddac73b0f62490fe/nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3498247680dfddce31bad102af7e3e26fc795342a3cac64722bb0fa95e7f60f0", size = 2323576, upload-time = "2026-07-16T09:33:28.652Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/7f/0849696e8ea074fd6c30864a235ab232683c71cb8e6a88186d48fc62120f/nvidia_cuda_runtime-13.2.86-py3-none-win_amd64.whl", hash = "sha256:b26f5dd86e67f0eb404ae679185e1c49fe546fa9a47b32dee31312f65ccfe764", size = 3154679, upload-time = "2026-07-16T10:00:09.778Z" },
 ]
 
 [[package]]
@@ -1466,8 +1467,11 @@ wheels = [
 
 [[package]]
 name = "t4sparse"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
+dependencies = [
+    { name = "nvidia-cuda-runtime" },
+]
 
 [package.optional-dependencies]
 modelopt = [
@@ -1502,6 +1506,7 @@ requires-dist = [
     { name = "jaxtyping", marker = "extra == 'torch'" },
     { name = "ml-dtypes", marker = "extra == 'onnx'" },
     { name = "numpy", marker = "extra == 'onnx'" },
+    { name = "nvidia-cuda-runtime", specifier = ">=13,<14" },
     { name = "nvidia-modelopt", marker = "extra == 'modelopt'", specifier = ">=0.48" },
     { name = "onnx", marker = "extra == 'onnx'", specifier = ">=1.23" },
     { name = "onnx-ir", marker = "extra == 'onnx'" },

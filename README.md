@@ -110,7 +110,8 @@ colcon build --packages-select t4sparse \
 The `t4sparse` package is Python over a shared C library
 (`include/t4sparse/c_api.h`) that links only cudart, with no torch at build time
 and no Python extension, so one wheel serves every torch, Python and CUDA minor
-version. The top level is framework-free (kernel tables, layout constants);
+version. The release wheel links CUDA 13 and needs an NVIDIA driver of 580 or newer;
+pip installs its CUDA runtime, also next to a torch built for CUDA 12. The top level is framework-free (kernel tables, layout constants);
 `t4sparse.torch` is the PyTorch layer (extra `torch`). The build needs `nvcc` on
 the PATH; CMake, ninja and CUTLASS are fetched if missing:
 

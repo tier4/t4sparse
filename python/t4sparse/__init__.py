@@ -9,6 +9,6 @@ Training support for PyTorch lives in :mod:`t4sparse.torch`:
 
 from ._native import kernel_names, mask_rows, pad_rows, weight_grad_kernel_names
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = ["__version__", "kernel_names", "mask_rows", "pad_rows", "weight_grad_kernel_names"]
